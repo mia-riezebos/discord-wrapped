@@ -3152,10 +3152,11 @@ async function frameCard(ctx, red) {
     const copy = node.cloneNode(true), s = getComputedStyle(node), body = document.createElement('body');
     for (const v of new Set(css.match(/--[\w-]+(?=\s*:)/g))) body.style.setProperty(v, s.getPropertyValue(v));
     body.style.margin = '0';
-    Object.assign(copy.style, {position: 'relative', left: '0'});
+    // Scale the HTML inside the SVG at export size; Safari doesn't scale the foreignObject with the SVG viewBox.
+    Object.assign(copy.style, {position: 'relative', left: '0', transform: `scale(${k})`, transformOrigin: 'top left'});
     body.append(copy);
-    const [W, H] = [box.width, box.height], size = [FRAME_WIDTH, Math.round(H * k)];
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size[0]}" height="${size[1]}" viewBox="0 0 ${W} ${H}"><style><![CDATA[${css}]]></style><foreignObject width="${W}" height="${H}">${new XMLSerializer().serializeToString(body)}</foreignObject></svg>`;
+    const size = [FRAME_WIDTH, Math.round(box.height * k)], [W, H] = size;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><style><![CDATA[${css}]]></style><foreignObject width="${W}" height="${H}">${new XMLSerializer().serializeToString(body)}</foreignObject></svg>`;
     const img = new Image();
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     const blob = img.decode().then(() => {

@@ -1,5 +1,12 @@
 # Discord Wrapped
 
+<a href="https://0rwx.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://0rwx.com/static/AI-W-dark.svg">
+    <img alt="AI:W" src="https://0rwx.com/static/AI-W-light.svg" height="48">
+  </picture>
+</a>
+
 Live at https://discordwrapped.app: drop in the `package.zip` from Discord (or the unzipped folder).
 It works offline after the first visit and can be installed as an app. You can also download `public/index.html` and open it in a browser.
 Everything is computed in the tab: a Web Worker unzips the package with the browser's own `DecompressionStream` and counts everything. The package and its messages are never uploaded; the only upload is the share image behind a share link, which you can turn off in the share sheet.
