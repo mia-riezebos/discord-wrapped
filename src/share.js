@@ -235,22 +235,38 @@ function rove(group) {
 // waits for the new image as a File: Safari drops the click's user activation if the share awaits a render, and the
 // previous image may show words just hidden.
 function showCard(shape) {
-  const cur = current, render = renderCard(cur.ctx, shape, cur.red, cur.charts), img = pop.querySelector('.sp-img');
+  const cur = current, img = pop.querySelector('.sp-img');
+  const render = renderCard(cur.ctx, shape, cur.red, cur.charts)
+    .then(async ({words, size, blob}) => ({words, size, blob: await blob})).catch(() => null);
   const native = pop.querySelector('[data-act="native"]');
-  Object.assign(cur, {render, card: render.then(r => r.blob), shape, file: null});
+  Object.assign(cur, {render, card: render.then(r => r?.blob || null), shape, file: null});
   native?.setAttribute('aria-disabled', 'true');
   pop.querySelector('.sp-card').classList.toggle('tall', shape === 'tall' || !!cur.ctx.snapshot);
-  render.then(async ({words, size, blob}) => {
-    const b = await blob;
-    if (!b || current !== cur || cur.render !== render) return;
+  render.then(card => {
+    if (current !== cur || cur.render !== render) return;
+    cur.imageUnavailable = !card?.blob;
+    for (const selector of ['.sp-preview', '.sp-zoom', '.sp-shape', '.sp-upload', '[data-act="copy-image"]', '[data-act="download"]']) {
+      const el = pop.querySelector(selector);
+      if (el) el.hidden = cur.imageUnavailable;
+    }
+    pop.querySelector('#sp-hint').textContent = cur.imageUnavailable
+      ? 'Tap a word in the post to hide it. Tap it again to show it.'
+      : 'Tap a word on the card or in the post to hide it. Tap it again to show it.';
+    native?.removeAttribute('aria-disabled');
+    if (img.src) URL.revokeObjectURL(img.src);
+    if (cur.imageUnavailable) {
+      img.removeAttribute('src');
+      cur.words = null;
+      place();
+      return;
+    }
+    const {words, size, blob} = card;
     img.style.aspectRatio = size.join(' / ');
     cur.size = size;
-    if (img.src) URL.revokeObjectURL(img.src);
-    img.src = URL.createObjectURL(b);
+    img.src = URL.createObjectURL(blob);
     img.alt = `Share card showing ${cardSummary()}`;
     cur.words = words;
-    cur.file = new File([b], `discord-wrapped-${slug()}.png`, {type: 'image/png'});
-    native?.removeAttribute('aria-disabled');
+    cur.file = new File([blob], `discord-wrapped-${slug()}.png`, {type: 'image/png'});
     hits();
   });
 }
@@ -348,10 +364,11 @@ function sharePlatform(p) {
     if (!server) return;
     localStorage.setItem('du-mastodon', server);
   }
-  const text = postText(), copied = p.linkPost ? Promise.resolve(false) : copyImage().then(() => true, () => false);
+  const cur = current, text = postText(), textOnly = p.linkPost || cur.imageUnavailable;
+  const copied = textOnly ? Promise.resolve(false) : copyImage().then(() => true, () => false);
   // Reddit takes the link as the post's own URL.
   const compose = link => p.compose(p.linkPost ? withoutCta(text) : withLink(text, link), server, link);
-  if (!uploadOn()) window.open(compose(SITE), '_blank', 'noopener');
+  if (!uploadOn() || current.imageUnavailable) window.open(compose(SITE), '_blank', 'noopener');
   else {
     // Open the tab during the click, so it isn't blocked as a popup, and send it to the post once the upload is done.
     const tab = window.open('', '_blank');
@@ -359,7 +376,8 @@ function sharePlatform(p) {
     linkFor().then(link => tab ? tab.location.replace(compose(link)) : window.open(compose(link), '_blank', 'noopener'));
   }
   copied.then(ok => {
-    const image = p.linkPost ? '' : ok ? `<li>Paste the copied image into your post with ⌘V or Ctrl+V.</li>` : `<li>Couldn't copy the image. Choose "Download image" and attach it to your post.</li>`;
+    if (current !== cur) return;
+    const image = p.linkPost || cur.imageUnavailable ? '' : ok ? `<li>Paste the copied image into your post with ⌘V or Ctrl+V.</li>` : `<li>Couldn't copy the image. Choose "Download image" and attach it to your post.</li>`;
     stepOut(image ? `<ol>${image}</ol>` : '');
   });
 }
@@ -388,16 +406,18 @@ pop.addEventListener('click', async e => {
       b.remove();
       area.focus();
     } else if (act === 'download') {
-      const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(await current.card), download: `discord-wrapped-${slug()}.png`});
+      const blob = await current.card;
+      if (!blob) return;
+      const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: `discord-wrapped-${slug()}.png`});
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     } else if (act === 'native') {
       // No await before share(), so the click still counts as the user's.
       const file = current.file, data = {text: withLink(postText())};
-      if (!file) return;
-      await navigator.share(navigator.canShare?.({files: [file]}) ? {...data, files: [file]} : data);
+      if (b.getAttribute('aria-disabled') === 'true') return;
+      await navigator.share(file && navigator.canShare?.({files: [file]}) ? {...data, files: [file]} : data);
     }
   } catch (err) {
-    if (err?.name !== 'AbortError') stepOut(`<p class="error">Couldn't share from this browser. Download the image and attach it to your post.</p>`);
+    if (err?.name !== 'AbortError') stepOut(`<p class="error">Couldn't share from this browser.${current?.imageUnavailable ? '' : ' Download the image and attach it to your post.'}</p>`);
   }
 });
 
