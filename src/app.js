@@ -15,7 +15,7 @@ AI: chatgpt, claude, codex, copilot, llm, llms, openai, anthropic, cursor, gpt, 
 School & work: school, class, exam, exams, homework, teacher, university, uni, college, work, job, boss, meeting, shift`;
 
 /* ---------- worker bridge ---------- */
-let worker, nextId = 1;
+let worker, workerFailure, nextId = 1;
 const pending = new Map();
 function startWorker() {
   const src = $('worker-src').textContent;
@@ -28,6 +28,11 @@ function startWorker() {
   try {
     worker = new Worker(URL.createObjectURL(new Blob([src], {type: 'text/javascript'})));
     worker.onmessage = onMessage;
+    worker.onerror = e => {
+      workerFailure = new Error(e.message || 'The report worker stopped.');
+      for (const p of pending.values()) p.reject(workerFailure);
+      pending.clear();
+    };
   } catch {
     // Some browsers refuse blob workers on file:// pages; run the same code on the main thread instead.
     const scope = {postMessage: d => setTimeout(() => onMessage({data: d}))};
@@ -35,7 +40,12 @@ function startWorker() {
     worker = {postMessage: d => setTimeout(() => scope.onmessage({data: d}))};
   }
 }
-const call = (type, payload) => new Promise((resolve, reject) => { const id = nextId++; pending.set(id, {resolve, reject}); worker.postMessage({type, id, payload}); });
+const call = (type, payload) => new Promise((resolve, reject) => {
+  if (workerFailure) return reject(workerFailure);
+  const id = nextId++;
+  pending.set(id, {resolve, reject});
+  worker.postMessage({type, id, payload});
+});
 
 /* ---------- loading ---------- */
 function showProgress({phase, done, total}) {
@@ -87,6 +97,20 @@ async function analyse() {
   reports.set(key, D);
   if (reports.size > 24) reports.delete(reports.keys().next().value);
 }
+async function refreshReport() {
+  document.body.style.cursor = 'progress';
+  try {
+    await analyse();
+    renderAll();
+    savedNotice();
+    return true;
+  } catch (e) {
+    $('notice').innerHTML = `<p class="error">Couldn't refresh the report: ${esc(e.message)}</p>`;
+    return false;
+  } finally {
+    document.body.style.cursor = '';
+  }
+}
 // Cached reports, oldest first. A new or updated package clears them.
 const reports = new Map();
 
@@ -123,7 +147,7 @@ const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const zones = (Intl.supportedValuesOf?.('timeZone') || [localTz]);
 $('tz').innerHTML = [...new Set([localTz, 'UTC', ...zones])].map(z => `<option>${esc(z)}</option>`).join('');
 $('tz').value = zones.includes(localStorage.getItem('du-tz')) || localStorage.getItem('du-tz') === 'UTC' ? localStorage.getItem('du-tz') : localTz;
-$('tz').addEventListener('change', async () => { document.body.style.cursor = 'progress'; await analyse(); document.body.style.cursor = ''; renderAll(); });
+$('tz').addEventListener('change', refreshReport);
 $('reset').addEventListener('click', async () => {
   if (!confirm('Remove the saved messages and report from this browser? You can open package.zip again later.')) return;
   await call('forget'); localStorage.removeItem('du-topics'); location.reload();
@@ -204,10 +228,9 @@ function periodControls() {
 }
 async function setPeriod(p) {
   period = p; localStorage.setItem('du-period', JSON.stringify(p));
-  document.body.style.cursor = 'progress'; $('period').setAttribute('aria-busy', 'true');
-  await analyse();
-  document.body.style.cursor = ''; $('period').removeAttribute('aria-busy');
-  renderAll();
+  $('period').setAttribute('aria-busy', 'true');
+  await refreshReport();
+  $('period').removeAttribute('aria-busy');
 }
 $('period').addEventListener('change', e => {
   if (e.target.name === 'pkind') {
@@ -297,10 +320,14 @@ async function themePage() {
 async function reportOf(p) {
   const tz = $('tz').value, r = resolvePeriod(p, D.bounds), key = [tz, topicsText, r.from, r.to].join('|');
   if (reports.has(key)) return reports.get(key);
-  const report = await call('aggregate', {tz, topics: parseTopics(topicsText), range: {from: r.from, to: r.to}});
-  reports.set(key, report);
-  await call('view', {tz, range: {from: P.from, to: P.to}});
-  return report;
+  try {
+    const report = await call('aggregate', {tz, topics: parseTopics(topicsText), range: {from: r.from, to: r.to}});
+    reports.set(key, report);
+    await call('view', {tz, range: {from: P.from, to: P.to}});
+    return report;
+  } finally {
+    savedNotice();
+  }
 }
 async function startPreview() {
   if (!previewTheme) return;
@@ -655,7 +682,9 @@ function bump(target, keys) {
 }
 async function retopic(text) {
   topicsText = text; $('topics-apply').disabled = true;
-  await analyse(); $('topics-apply').disabled = false; renderAll(); location.hash = '#s-words';
+  const refreshed = await refreshReport();
+  $('topics-apply').disabled = false;
+  if (refreshed) location.hash = '#s-words';
 }
 $('topics-apply').onclick = () => retopic($('topics-input').value);
 $('topics-reset').onclick = () => retopic(DEFAULT_TOPICS);
