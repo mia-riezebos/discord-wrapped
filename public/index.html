@@ -293,7 +293,8 @@ footer.site p { margin: 6px 0; font-size: 13px; }
 
 /* sharing */
 .sechead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.share-btn { padding: 5px 12px; font-size: 13px; border-radius: 99px; }
+/* Not .share-btn or .sharepop: Fanboy Social and Annoyances hide both, so ad-blocking visitors lost sharing. */
+.sec-btn { padding: 5px 12px; font-size: 13px; border-radius: 99px; }
 .reel-btn { margin-left: auto; }
 .share-tip { font-size: 13px; }
 .sechead h2 { margin-right: auto; }
@@ -699,7 +700,7 @@ dialog.reel::backdrop { background: rgb(0 0 0 / .72); }
     <section class="card empty-period hidden" id="s-empty"><h2 id="empty-title">No messages in this period</h2><p>Pick another period, or choose All time.</p></section>
 
     <section class="card" id="s-overview">
-      <div class="sechead"><h2>Overview</h2><button class="share-btn reel-btn" type="button" data-reel="overview" aria-label="Play Overview" hidden>Play</button><button class="share-btn" type="button" data-share-section="overview">Share</button></div>
+      <div class="sechead"><h2>Overview</h2><button class="sec-btn reel-btn" type="button" data-reel="overview" aria-label="Play Overview" hidden>Play</button><button class="sec-btn" type="button" data-share-section="overview">Share</button></div>
       <div class="metrics" id="counts"></div>
       <h3 id="period-chart-title">Messages per year</h3>
       <div class="legend" id="group-legend"></div>
@@ -716,7 +717,7 @@ dialog.reel::backdrop { background: rgb(0 0 0 / .72); }
     </section>
 
     <section class="card" id="s-rhythm">
-      <div class="sechead"><h2>Rhythm</h2><button class="share-btn reel-btn" type="button" data-reel="rhythm" aria-label="Play Rhythm" hidden>Play</button><button class="share-btn" type="button" data-share-section="rhythm">Share</button></div>
+      <div class="sechead"><h2>Rhythm</h2><button class="sec-btn reel-btn" type="button" data-reel="rhythm" aria-label="Play Rhythm" hidden>Play</button><button class="sec-btn" type="button" data-share-section="rhythm">Share</button></div>
       <p class="muted">This shows when you sent messages, not your sleep or time online.</p>
       <h3>Weekday and hour</h3>
       <div id="heat-chart"></div>
@@ -740,7 +741,7 @@ dialog.reel::backdrop { background: rgb(0 0 0 / .72); }
     </section>
 
     <section class="card" id="s-people">
-      <div class="sechead"><h2>People &amp; servers</h2><button class="share-btn reel-btn" type="button" data-reel="people" aria-label="Play People &amp; servers" hidden>Play</button><button class="share-btn" type="button" data-share-section="people">Share</button></div>
+      <div class="sechead"><h2>People &amp; servers</h2><button class="sec-btn reel-btn" type="button" data-reel="people" aria-label="Play People &amp; servers" hidden>Play</button><button class="sec-btn" type="button" data-share-section="people">Share</button></div>
       <div class="twocol">
         <div data-private><h3>Direct messages</h3><div class="rank" id="dm-ranks"></div><p class="muted" id="dm-share"></p></div>
         <div><h3>Servers</h3><div class="rank" id="server-ranks"></div><p class="muted" id="server-note"></p></div>
@@ -752,7 +753,7 @@ dialog.reel::backdrop { background: rgb(0 0 0 / .72); }
     </section>
 
     <section class="card" id="s-words">
-      <div class="sechead"><h2>Words &amp; links</h2><button class="share-btn reel-btn" type="button" data-reel="words" aria-label="Play Words &amp; links" hidden>Play</button><button class="share-btn" type="button" data-share-section="words">Share</button></div>
+      <div class="sechead"><h2>Words &amp; links</h2><button class="sec-btn reel-btn" type="button" data-reel="words" aria-label="Play Words &amp; links" hidden>Play</button><button class="sec-btn" type="button" data-share-section="words">Share</button></div>
       <h3>Topics over time</h3>
       <div class="legend" id="topic-legend"></div>
       <div id="topic-chart"></div>
@@ -821,7 +822,7 @@ dialog.reel::backdrop { background: rgb(0 0 0 / .72); }
     </section>
 
     <section class="card" id="s-fame">
-      <div class="sechead"><h2>Hall of fame</h2><button class="share-btn reel-btn" type="button" data-reel="fame" aria-label="Play Hall of fame" hidden>Play</button><button class="share-btn" type="button" data-share-section="fame">Share</button></div>
+      <div class="sechead"><h2>Hall of fame</h2><button class="sec-btn reel-btn" type="button" data-reel="fame" aria-label="Play Hall of fame" hidden>Play</button><button class="sec-btn" type="button" data-share-section="fame">Share</button></div>
       <div class="fame" id="fame"></div>
     </section>
 
@@ -2613,7 +2614,7 @@ $('search-form').addEventListener('submit', async e => {
   const peak = Object.entries(r.periods).sort((a, b) => b[1] - a[1])[0][0], peakName = bucketName(peak, U, true);
   const multi = keysOf(D.periods).length > 1;
   lastSearchShare = share('search', {query: r.query, n: r.total, peakLabel: multi ? peakName : ''}, {chart: 'search-chart'});
-  $('search-out').innerHTML = `<div class="sechead"><span></span><button class="share-btn" type="button" data-share-section="search">Share</button></div><div class="metrics">${metric(fmt(r.total), r.total === 1 ? 'message' : 'messages', lastSearchShare)}${metric(longDate(r.first.at.slice(0, 10)), 'first match')}${multi ? metric(esc(cap(peakName)), `busiest ${UNIT_NAME[U]}`, lastSearchShare) : ''}</div><div id="search-chart"></div><h3>Where you said it</h3><div class="rank" id="search-ranks" data-private></div><h3>Messages${r.total > r.results.length ? ` (${r.results.length} of ${fmt(r.total)}, spread over time)` : ''}</h3><div class="messages">${r.results.map(m => messageCard(m, r.query)).join('')}</div>`;
+  $('search-out').innerHTML = `<div class="sechead"><span></span><button class="sec-btn" type="button" data-share-section="search">Share</button></div><div class="metrics">${metric(fmt(r.total), r.total === 1 ? 'message' : 'messages', lastSearchShare)}${metric(longDate(r.first.at.slice(0, 10)), 'first match')}${multi ? metric(esc(cap(peakName)), `busiest ${UNIT_NAME[U]}`, lastSearchShare) : ''}</div><div id="search-chart"></div><h3>Where you said it</h3><div class="rank" id="search-ranks" data-private></div><h3>Messages${r.total > r.results.length ? ` (${r.results.length} of ${fmt(r.total)}, spread over time)` : ''}</h3><div class="messages">${r.results.map(m => messageCard(m, r.query)).join('')}</div>`;
   const draw = () => $('search-chart') && lines('search-chart', ms.map(k => bucketName(k, F)), [{name: r.query, values: ms.map(k => r.fine[k] || 0)}], {height: 200, title: `Messages containing ${r.query} ${per(F)}`});
   draw(); ranks('search-ranks', r.channels, 8);
   searchDraw = draw;

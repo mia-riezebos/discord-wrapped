@@ -2,4 +2,4 @@
 "discord-wrapped": patch
 ---
 
-Show the share popover when an ad blocker's annoyance lists are on.
+Keep the Share and Play buttons and the share popover visible when an ad blocker's social or annoyance lists are on.
