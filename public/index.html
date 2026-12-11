@@ -424,8 +424,9 @@ body:has([aria-modal="true"]:not([hidden])) .update-notice { display: none; }
 
 /* advertise page */
 .advertise { padding-top: 32px; }
-.ad-hero { padding: 8px 0 12px; }
-.ad-hero .prices { max-width: 560px; margin: 16px 0 8px; }
+/* Not .ad-hero: EasyList hides it, so visitors with an ad blocker lost the page's intro and prices. */
+.page-hero { padding: 8px 0 12px; }
+.page-hero .prices { max-width: 560px; margin: 16px 0 8px; }
 .ad-where { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: start; }
 .mock { margin: 0; display: grid; grid-template-columns: 40px 1fr 40px; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); }
 .mock-rail { display: flex; flex-direction: column; gap: 6px; }
