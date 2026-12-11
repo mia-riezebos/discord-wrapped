@@ -255,13 +255,13 @@ footer.site p { margin: 6px 0; font-size: 13px; }
 @media (max-width: 520px) { .play-cta { display: flex; justify-content: center; width: 100%; } }
 [data-share] { cursor: text; }
 [data-share-click] { cursor: pointer; }
-.sharepop { position: fixed; z-index: 30; width: 380px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: 0 12px 40px rgb(0 0 0 / .25); font-size: 14px; }
-.sharepop.sheet { left: 0 !important; right: 0; bottom: 0; top: auto !important; width: auto; max-width: none; max-height: 85vh; border-radius: 16px 16px 0 0; }
+.sp { position: fixed; z-index: 30; width: 380px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: 0 12px 40px rgb(0 0 0 / .25); font-size: 14px; }
+.sp.sheet { left: 0 !important; right: 0; bottom: 0; top: auto !important; width: auto; max-width: none; max-height: 85vh; border-radius: 16px 16px 0 0; }
 .sp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .sp-close { border: 0; background: none; font-size: 22px; line-height: 1; padding: 2px 8px; }
 /* The card preview: the image with a button over every word, so a tap hides it. Wider than the rest of the popover
    so the card's small lines are tappable; phones zoom the card 2.5× and pan it instead. */
-.sharepop:not(.sheet) { width: 520px; }
+.sp:not(.sheet) { width: 520px; }
 .sp-preview { border-radius: 8px; }
 .sp-card { position: relative; }
 .sp-card.tall { width: fit-content; margin: 0 auto; }
@@ -271,17 +271,17 @@ footer.site p { margin: 6px 0; font-size: 13px; }
 .sp-hit { position: absolute; padding: 0; border: 1px solid transparent; background: none; border-radius: 3px; }
 .sp-hit:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); border-color: var(--accent); }
 .sp-hit:focus-visible { outline-offset: 0; }
-.sharepop.sheet .sp-preview.zoomed { overflow: auto; max-height: 52vh; overscroll-behavior: contain; border: 1px solid var(--border); }
-.sharepop.sheet .zoomed .sp-card:not(.tall) { width: 250%; }
-.sharepop.sheet .zoomed .sp-card.tall { margin: 0; }
-.sharepop.sheet .zoomed .sp-card.tall .sp-img { height: calc(2.5 * min(46vh, 420px)); }
+.sp.sheet .sp-preview.zoomed { overflow: auto; max-height: 52vh; overscroll-behavior: contain; border: 1px solid var(--border); }
+.sp.sheet .zoomed .sp-card:not(.tall) { width: 250%; }
+.sp.sheet .zoomed .sp-card.tall { margin: 0; }
+.sp.sheet .zoomed .sp-card.tall .sp-img { height: calc(2.5 * min(46vh, 420px)); }
 .sp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 10px; }
 .sp-zoom { margin-left: auto; padding: 4px 10px; font-size: 13px; border-radius: 99px; }
-.sharepop:not(.sheet) .sp-zoom { display: none; }
+.sp:not(.sheet) .sp-zoom { display: none; }
 .sp-zoom[aria-pressed=true] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .sp-hint { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
 .sp-post { margin: 4px 0 0; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; line-height: 1.9; }
-.sharepop:focus { outline: none; }
+.sp:focus { outline: none; }
 .sp-word { padding: 0 1px; border: 0; border-radius: 3px; background: none; font-weight: 400; }
 .sp-cta { color: var(--muted); }
 .nowrap { white-space: nowrap; }
@@ -302,7 +302,7 @@ label.sp-upload { margin-top: 10px; color: var(--muted); font-size: 13px; }
 .sp-platforms { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 0; margin-top: 12px; }
 .sp-platforms button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 44px; padding: 4px 0; border: 0; border-radius: 10px; background: none; font-size: 12px; line-height: 1.2; }
 .sp-platforms button:hover { background: var(--soft); }
-.sharepop.sheet .sp-platforms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 4px; }
+.sp.sheet .sp-platforms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 4px; }
 .sp-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: #fff; }
 .sp-icon svg { width: 20px; height: 20px; fill: currentColor; }
 @media (prefers-color-scheme: dark) { .sp-icon { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); } }
